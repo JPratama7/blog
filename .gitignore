@@ -2,6 +2,9 @@
 .deno/
 deno.lock
 
+# Dependencies
+node_modules/
+
 # Lume output
 _site/
 _cache

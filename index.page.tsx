@@ -1,4 +1,4 @@
-import type {} from "lume/jsx-runtime";
+import type {} from "@lumeland/ssx/jsx-runtime";
 
 export const layout = "layouts/base.tsx";
 export const description =

@@ -1,4 +1,5 @@
-import { walk } from "@std/fs/walk";
+import { readdir, writeFile } from "node:fs/promises";
+import { join, relative } from "node:path";
 
 const ASSETS_DIR = "./assets";
 const OUTPUT_FILE = "./assetPaths.ts";
@@ -19,12 +20,14 @@ function toIdentifier(path: string): string {
   return /^\d/.test(camel) ? `_${camel}` : camel;
 }
 
+const entries = await readdir(ASSETS_DIR, { recursive: true, withFileTypes: true });
 const files: string[] = [];
-for await (const entry of walk(ASSETS_DIR, { includeDirs: false })) {
+for (const entry of entries) {
+  if (!entry.isFile()) continue;
   if (entry.name.endsWith(".ts")) continue;
   if (IGNORED_FILES.includes(entry.name)) continue;
 
-  const assetPath = entry.path.replace(/^assets\//, "");
+  const assetPath = relative(ASSETS_DIR, join(entry.parentPath, entry.name));
   files.push(assetPath);
 }
 
@@ -47,5 +50,5 @@ const header = [
 
 const output = `${header.join("\n")}${lines.join("\n")}\n`;
 
-await Deno.writeTextFile(OUTPUT_FILE, output);
+await writeFile(OUTPUT_FILE, output);
 console.log(`Generated ${OUTPUT_FILE} with ${files.length} asset path(s).`);
