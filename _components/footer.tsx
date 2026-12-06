@@ -1,9 +1,9 @@
 import { siteCopyright } from "../constants.ts";
 
 export default function Footer() {
-  const linkedin = Deno.env.get("LINKEDIN_USERNAME")?.trim();
-  const instagram = Deno.env.get("INSTAGRAM_USERNAME")?.trim();
-  const github = Deno.env.get("GITHUB_USERNAME")?.trim();
+  const linkedin = process.env.LINKEDIN_USERNAME?.trim();
+  const instagram = process.env.INSTAGRAM_USERNAME?.trim();
+  const github = process.env.GITHUB_USERNAME?.trim();
 
   return (
     <footer class="site-footer">

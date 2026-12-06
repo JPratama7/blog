@@ -1,7 +1,7 @@
 import Nav from "../../_components/nav.tsx";
 import Footer from "../../_components/footer.tsx";
 import { siteTitle } from "../../constants.ts";
-import { sharedWebiconWebp } from "@assets";
+import { sharedWebiconWebp } from "../../assetPaths.ts";
 
 export default function BaseLayout(
   data: Lume.Data & { children: string },

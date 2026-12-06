@@ -1,0 +1,39 @@
+{
+  "name": "blog",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "generate-assets": "node tools/generate-assets.ts",
+    "build": "pnpm run generate-assets && lume build",
+    "serve": "pnpm run generate-assets && lume build --serve"
+  },
+  "devDependencies": {
+    "@lumeland/lume": "4.0.3",
+    "@lumeland/plugin-base-path": "1.0.0",
+    "@lumeland/plugin-check-urls": "1.0.1",
+    "@lumeland/plugin-date": "1.0.0",
+    "@lumeland/plugin-feed": "1.0.0",
+    "@lumeland/plugin-inline": "1.0.0",
+    "@lumeland/plugin-jsx": "1.0.0",
+    "@lumeland/plugin-lightningcss": "1.0.0",
+    "@lumeland/plugin-mdx": "1.0.0",
+    "@lumeland/plugin-metas": "1.0.0",
+    "@lumeland/plugin-minify-html": "1.0.0",
+    "@lumeland/plugin-nav": "1.0.0",
+    "@lumeland/plugin-og-images": "1.0.0",
+    "@lumeland/plugin-picture": "1.0.0",
+    "@lumeland/plugin-prism": "1.0.0",
+    "@lumeland/plugin-robots": "1.0.0",
+    "@lumeland/plugin-sitemap": "1.0.0",
+    "@lumeland/plugin-slugify-urls": "1.0.0",
+    "@lumeland/plugin-terser": "1.0.0",
+    "@lumeland/plugin-transform-images": "1.0.0",
+    "@lumeland/ssx": "0.1.16",
+    "prismjs": "1.30.0"
+  }
+}

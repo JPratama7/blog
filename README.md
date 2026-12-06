@@ -1,10 +1,10 @@
 # Blog
 
-A static personal blog built with [Lume](https://lume.land/) and [Deno](https://deno.land/).
+A static personal blog built with [Lume](https://lume.land/) and [Node.js](https://nodejs.org/).
 
 ## Features
 
-- **Deno-native**: no Node.js, no `node_modules`.
+- **Node-native**: runs on Node.js 24+ with pnpm, no build tool beyond Lume.
 - **MDX posts**: write rich, component-based content.
 - **Categories**: every post can have multiple categories; auto-generated category pages.
 - **Per-post themes**: choose from `default`, `warm`, `minimal`, or `forest` in the post frontmatter.
@@ -33,28 +33,31 @@ A static personal blog built with [Lume](https://lume.land/) and [Deno](https://
 ├── tools/                    # Build-time scripts
 │   └── generate-assets.ts    # Generates assetPaths.ts
 ├── _config.ts                # Lume configuration
-├── deno.json                 # Deno configuration and tasks
+├── package.json              # Dependencies and scripts
+├── tsconfig.json             # Editor and TypeScript settings
 └── .github/workflows/        # GitHub Pages deployment
 ```
 
 ## Static assets
 
-Put images, videos, SVGs, and other static files in `assets/`, organized by the page or post that uses them. `tools/generate-assets.ts` scans the `assets/` directory and writes `assetPaths.ts`, which exports a typed constant for every asset. Import from `@assets` in any page, component, or post.
+Put images, videos, SVGs, and other static files in `assets/`, organized by the page or post that uses them. `tools/generate-assets.ts` scans the `assets/` directory and writes `assetPaths.ts`, which exports a typed constant for every asset. Import from `assetPaths.ts` with a relative path in any page, component, or post.
 
 Example:
 
 1. Add `assets/posts/my-first-post/cover.jpg`.
-2. Run `deno run -A tools/generate-assets.ts` (this also runs automatically at the start of `deno task build`).
+2. Run `pnpm run generate-assets` (this also runs automatically at the start of `pnpm build`).
 3. `assetPaths.ts` now contains:
    ```ts
    export const postsMyFirstPostCoverJpg = "/assets/posts/my-first-post/cover.jpg";
    ```
 4. Import and use it in `content/posts/my-first-post.mdx`:
    ```mdx
-   import { postsMyFirstPostCoverJpg } from "@assets";
+   import { postsMyFirstPostCoverJpg } from "../../assetPaths.ts";
 
    <img src={postsMyFirstPostCoverJpg} alt="Cover image" />
    ```
+
+The relative path depends on where the importing file lives: `../assetPaths.ts` from `content/` and `../../assetPaths.ts` from `content/posts/` or `_includes/layouts/`. A bare `@assets` alias does not work here because the MDX loader cannot resolve it.
 
 Because `assetPaths.ts` is generated from the actual files, deleting an asset removes its export and any import of it becomes a compile-time error.
 
@@ -65,7 +68,7 @@ You can also reference assets directly by their root-relative path, e.g. `![Alt 
 The site uses the Lume [`picture`](https://lume.land/plugins/picture/) and [`transform_images`](https://lume.land/plugins/transform_images/) plugins. Add a `transform-images` attribute to any `<img>` to generate `avif`, `webp`, and fallback `jpg` variants:
 
 ```mdx
-import { aboutPicture1Jpg } from "@assets";
+import { aboutPicture1Jpg } from "../assetPaths.ts";
 
 <img
   src={aboutPicture1Jpg}
@@ -79,12 +82,16 @@ The plugins produce a `<picture>` element with `srcset` sources automatically. T
 
 ## Getting started
 
-Make sure you have Deno installed: https://docs.deno.com/runtime/getting_started/installation/
+Requirements: Node.js 24 or newer and pnpm 12.
+
+```bash
+pnpm install --frozen-lockfile
+```
 
 ### Build the site
 
 ```bash
-deno task build
+pnpm build
 ```
 
 The output is written to `_site/`.
@@ -92,19 +99,12 @@ The output is written to `_site/`.
 ### Start the dev server
 
 ```bash
-deno task serve
+BASE_URL=http://localhost:3000/ pnpm serve
 ```
+
+The `BASE_URL` prefix keeps local links on localhost, because `.env` is loaded and may set the GitHub Pages URL.
 
 Then open http://localhost:3000/.
-
-### Troubleshooting: Deno cache errors
-
-If you see read-only file system errors while building, set `DENO_DIR` to a writable directory before running tasks:
-
-```bash
-DENO_DIR="$(pwd)/.deno" deno task build
-DENO_DIR="$(pwd)/.deno" deno task serve
-```
 
 ## Writing posts
 
@@ -172,14 +172,14 @@ INSTAGRAM_USERNAME=yourhandle
 GITHUB_USERNAME=yourusername
 ```
 
-You can set them in your shell or in a `.env` file (loaded automatically by `deno task lume`). If a variable is missing, the existing defaults are used.
+You can set them in your shell or in a `.env` file. The build loads `.env` automatically with `process.loadEnvFile()`, and variables already set in the shell take precedence. If a variable is missing, the existing defaults are used.
 
 ### Base URL / location
 
-For GitHub Pages, the `.github/workflows/deploy.yml` sets `BASE_URL` automatically. For local development or other hosts, update `_config.ts`:
+For GitHub Pages, the `.github/workflows/deploy.yml` sets `BASE_URL` automatically. For local development or other hosts, set `BASE_URL` in your shell or `.env`; the fallback is in `_config.ts`:
 
 ```ts
-const baseUrl = Deno.env.get("BASE_URL") ?? "https://yourdomain.com/";
+const baseUrl = process.env.BASE_URL ?? "https://yourdomain.com/";
 ```
 
 ## Deploy to GitHub Pages

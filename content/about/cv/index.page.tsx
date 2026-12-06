@@ -1,4 +1,4 @@
-import type {} from "lume/jsx-runtime";
+import type {} from "@lumeland/ssx/jsx-runtime";
 
 export const layout = "layouts/page.tsx";
 export const title = "Curriculum Vitae";

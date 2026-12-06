@@ -1,30 +1,32 @@
-import lume from "lume/mod.ts";
-import jsx from "lume/plugins/jsx.ts";
-import mdx from "lume/plugins/mdx.ts";
-import date from "lume/plugins/date.ts";
-import slugifyUrls from "lume/plugins/slugify_urls.ts";
-import nav from "lume/plugins/nav.ts";
-import search from "lume/plugins/search.ts";
-import prism from "lume/plugins/prism.ts";
+import { existsSync } from "node:fs";
+import lume from "@lumeland/lume";
+import jsx from "@lumeland/plugin-jsx";
+import mdx from "@lumeland/plugin-mdx";
+import date from "@lumeland/plugin-date";
+import slugifyUrls from "@lumeland/plugin-slugify-urls";
+import nav from "@lumeland/plugin-nav";
+import prism from "@lumeland/plugin-prism";
 import "prismjs/components/prism-typescript.js";
-import sitemap from "lume/plugins/sitemap.ts";
-import feed from "lume/plugins/feed.ts";
-import robots from "lume/plugins/robots.ts";
-import basePath from "lume/plugins/base_path.ts";
-import picture from "lume/plugins/picture.ts";
-import transformImages from "lume/plugins/transform_images.ts";
+import sitemap from "@lumeland/plugin-sitemap";
+import feed from "@lumeland/plugin-feed";
+import robots from "@lumeland/plugin-robots";
+import basePath from "@lumeland/plugin-base-path";
+import picture from "@lumeland/plugin-picture";
+import transformImages from "@lumeland/plugin-transform-images";
 import { feedTitle, siteDescription, siteTitle } from "./constants.ts";
-import checkUrls from "lume/plugins/check_urls.ts";
-import metas from "lume/plugins/metas.ts";
-import inline from "lume/plugins/inline.ts";
-import terser from "lume/plugins/terser.ts";
-import lightningCSS from "lume/plugins/lightningcss.ts";
-import minifyHTML from "lume/plugins/minify_html.ts";
-import ogImages from "lume/plugins/og_images.ts";
+import checkUrls from "@lumeland/plugin-check-urls";
+import metas from "@lumeland/plugin-metas";
+import inline from "@lumeland/plugin-inline";
+import terser from "@lumeland/plugin-terser";
+import lightningCSS from "@lumeland/plugin-lightningcss";
+import minifyHTML from "@lumeland/plugin-minify-html";
+import ogImages from "@lumeland/plugin-og-images";
 
-import { sharedWebiconWebp } from "@assets";
+import { sharedWebiconWebp } from "./assetPaths.ts";
 
-const baseUrl = Deno.env.get("BASE_URL") ?? "https://example.com/";
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+const baseUrl = process.env.BASE_URL ?? "https://example.com/";
 
 const site = lume(
   {
@@ -63,7 +65,7 @@ site.data(
 );
 
 site.add("styles");
-site.add("scripts");
+site.add("scripts/main.js");
 site.add("assets");
 
 site.ignore("README.md");
@@ -89,7 +91,6 @@ site.use(
 site.use(date());
 site.use(slugifyUrls());
 site.use(nav());
-site.use(search());
 site.use(sitemap());
 site.use(robots());
 site.use(picture());
